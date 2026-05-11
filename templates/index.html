@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NeuralChat — A Generative AI Chatbot powered by DialoGPT. Chat with an intelligent AI assistant right in your browser." />
+  <meta name="theme-color" content="#0f0f1a" />
+  <title>NeuralChat — AI Powered by DialoGPT</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Marked.js for Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Highlight.js for code syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ╔═══════════════════════════════════╗ -->
+<!-- ║         SIDEBAR / NAV PANEL      ║ -->
+<!-- ╚═══════════════════════════════════╝ -->
+<aside class="sidebar" id="sidebar" aria-label="Sidebar Navigation">
+
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <div class="logo-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="14" cy="14" r="13" stroke="url(#grad)" stroke-width="2"/>
+        <path d="M8 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="url(#grad)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="18" r="2.5" fill="url(#grad)"/>
+        <defs>
+          <linearGradient id="grad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#818cf8"/>
+            <stop offset="1" stop-color="#34d399"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <span class="logo-text">NeuralChat</span>
+    <button class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Close sidebar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- New Chat Button -->
+  <button class="new-chat-btn" id="newChatBtn" aria-label="Start new chat">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+    New Conversation
+  </button>
+
+  <!-- Personality Modes -->
+  <div class="sidebar-section">
+    <h3 class="sidebar-label">AI Personality</h3>
+    <div class="personality-list" id="personalityList" role="radiogroup" aria-label="Select AI personality">
+      <button class="personality-btn active" data-mode="friendly" role="radio" aria-checked="true" id="mode-friendly">
+        <span class="p-icon">😊</span>
+        <div class="p-info">
+          <span class="p-name">Friendly Assistant</span>
+          <span class="p-desc">Warm & casual</span>
+        </div>
+      </button>
+      <button class="personality-btn" data-mode="professional" role="radio" aria-checked="false" id="mode-professional">
+        <span class="p-icon">💼</span>
+        <div class="p-info">
+          <span class="p-name">Professional</span>
+          <span class="p-desc">Formal & precise</span>
+        </div>
+      </button>
+      <button class="personality-btn" data-mode="teacher" role="radio" aria-checked="false" id="mode-teacher">
+        <span class="p-icon">📚</span>
+        <div class="p-info">
+          <span class="p-name">Teacher Mode</span>
+          <span class="p-desc">Educational & clear</span>
+        </div>
+      </button>
+      <button class="personality-btn" data-mode="coder" role="radio" aria-checked="false" id="mode-coder">
+        <span class="p-icon">💻</span>
+        <div class="p-info">
+          <span class="p-name">Coding Helper</span>
+          <span class="p-desc">Technical & code-focused</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="sidebar-section sidebar-actions">
+    <h3 class="sidebar-label">Actions</h3>
+    <button class="action-btn" id="exportChatBtn" title="Export chat as text">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+      </svg>
+      Export Chat
+    </button>
+    <button class="action-btn danger" id="clearChatBtn" title="Clear conversation">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+        <path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+      </svg>
+      Clear Chat
+    </button>
+  </div>
+
+  <!-- Status footer -->
+  <div class="sidebar-footer">
+    <div class="status-indicator" id="statusIndicator">
+      <span class="status-dot online"></span>
+      <span class="status-text">DialoGPT Online</span>
+    </div>
+    <p class="model-label">facebook/blenderbot-400M</p>
+  </div>
+</aside>
+
+<!-- Sidebar Backdrop (mobile) -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+
+<!-- ╔═══════════════════════════════════╗ -->
+<!-- ║            MAIN LAYOUT           ║ -->
+<!-- ╚═══════════════════════════════════╝ -->
+<main class="main-layout" id="mainLayout">
+
+  <!-- ── TOP NAVBAR ── -->
+  <header class="topbar" role="banner">
+    <button class="menu-btn" id="menuBtn" aria-label="Open sidebar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+
+    <div class="topbar-center">
+      <div class="topbar-avatar bot-avatar-sm" aria-hidden="true">🤖</div>
+      <div class="topbar-info">
+        <h1 class="topbar-title">NeuralChat</h1>
+        <p class="topbar-subtitle" id="topbarSubtitle">Friendly Assistant · DialoGPT</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="response-time-badge" id="responseTimeBadge" style="display:none;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+        </svg>
+        <span id="responseTimeText">—</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── CHAT WINDOW ── -->
+  <section class="chat-window" id="chatWindow" aria-live="polite" aria-label="Chat conversation">
+
+    <!-- Welcome / Empty State -->
+    <div class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-glow" aria-hidden="true"></div>
+      <div class="welcome-icon" aria-hidden="true">🧠</div>
+      <h2 class="welcome-title">How can I help you today?</h2>
+      <p class="welcome-subtitle">I'm powered by DialoGPT — ask me anything!</p>
+      <div class="suggestion-grid" role="list" aria-label="Suggested questions">
+        <button class="suggestion-card" data-text="Tell me something interesting about artificial intelligence." role="listitem">
+          <span class="sug-icon">💡</span>
+          <span>Tell me something interesting about AI</span>
+        </button>
+        <button class="suggestion-card" data-text="Can you explain what machine learning is in simple terms?" role="listitem">
+          <span class="sug-icon">📖</span>
+          <span>Explain machine learning simply</span>
+        </button>
+        <button class="suggestion-card" data-text="Write a simple Python function to reverse a string." role="listitem">
+          <span class="sug-icon">🐍</span>
+          <span>Write a Python function for me</span>
+        </button>
+        <button class="suggestion-card" data-text="What are the best practices for writing clean code?" role="listitem">
+          <span class="sug-icon">✨</span>
+          <span>Best practices for clean code</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages container -->
+    <div class="messages-container" id="messagesContainer" role="log"></div>
+  </section>
+
+  <!-- ── TYPING INDICATOR ── -->
+  <div class="typing-wrapper" id="typingWrapper" style="display:none;" aria-live="assertive" aria-label="AI is typing">
+    <div class="typing-bubble">
+      <div class="bot-avatar-xs" aria-hidden="true">🤖</div>
+      <div class="typing-dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="typing-label">NeuralChat is thinking…</span>
+    </div>
+  </div>
+
+  <!-- ── INPUT AREA ── -->
+  <footer class="input-area" role="contentinfo">
+    <div class="input-container">
+      <!-- Character counter -->
+      <span class="char-counter" id="charCounter">0 / 500</span>
+
+      <!-- Text input -->
+      <textarea
+        id="userInput"
+        class="message-input"
+        placeholder="Message NeuralChat…"
+        rows="1"
+        maxlength="500"
+        aria-label="Type your message"
+        autocomplete="off"
+        spellcheck="true"
+      ></textarea>
+
+      <!-- Send button -->
+      <button id="sendBtn" class="send-btn" aria-label="Send message" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/>
+        </svg>
+      </button>
+    </div>
+    <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+  </footer>
+</main>
+
+<!-- ╔═══════════════════════════════════╗ -->
+<!-- ║         TOAST NOTIFICATION       ║ -->
+<!-- ╚═══════════════════════════════════╝ -->
+<div class="toast-container" id="toastContainer" aria-live="assertive"></div>
+
+<!-- Main JavaScript -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

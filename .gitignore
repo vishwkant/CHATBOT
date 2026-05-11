@@ -1,0 +1,58 @@
+# ─── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# ─── Virtual Environment ───────────────────────────────────────
+venv/
+env/
+ENV/
+.venv/
+.env/
+
+# ─── Environment Variables ─────────────────────────────────────
+.env
+*.env.local
+
+# ─── Logs ──────────────────────────────────────────────────────
+*.log
+chatbot.log
+
+# ─── HuggingFace Model Cache (large — don't commit) ───────────
+model/
+models/
+*.bin
+*.safetensors
+*.onnx
+*.pt
+*.pth
+
+# ─── IDE / Editor ──────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── OS ────────────────────────────────────────────────────────
+desktop.ini
+$RECYCLE.BIN/
+
+# ─── Distribution / Build ──────────────────────────────────────
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ─── Testing ───────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ─── Jupyter Notebooks ─────────────────────────────────────────
+.ipynb_checkpoints/
